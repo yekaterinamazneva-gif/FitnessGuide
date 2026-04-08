@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitnessGuide для залов — AI-решение для удержания клиентов</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#060608;--bg2:#0C0C10;--card:#111116;--card2:#18181E;
+--accent:#E5FF00;--accent-dim:rgba(229,255,0,0.08);--accent-mid:rgba(229,255,0,0.15);
+--white:#FFFFFF;--t1:#F4F4F5;--t2:#A1A1AA;--t3:#52525B;--t4:#27272A;
+--border:rgba(255,255,255,0.06);--radius:16px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:'Outfit',sans-serif;overflow-x:hidden;line-height:1.6}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(6,6,8,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{color:var(--t2);text-decoration:none;font-size:14px;font-weight:500;transition:color 0.3s}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{background:var(--accent);color:#000000;padding:12px 28px;border-radius:100px;font-weight:900;font-size:14px;text-decoration:none;transition:all 0.3s;border:2px solid var(--accent);cursor:pointer;box-shadow:0 0 20px rgba(229,255,0,0.25);letter-spacing:-0.2px;display:inline-flex;align-items:center;gap:6px;-webkit-text-fill-color:#000000}
+.nav-cta:hover{box-shadow:0 0 40px rgba(229,255,0,0.45);transform:translateY(-1px);background:#D4EB00;border-color:#D4EB00}
+.nav-cta svg{stroke:#000000 !important}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 40px 80px;position:relative;overflow:hidden;background:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80') center/cover no-repeat}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,6,8,0.92) 0%,rgba(6,6,8,0.85) 40%,rgba(6,6,8,0.75) 100%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
+.hero-content{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.1fr 0.9fr;gap:60px;align-items:center;width:100%;position:relative;z-index:2}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid rgba(229,255,0,0.15);padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:24px;letter-spacing:0.5px}
+.hero-tag svg{width:14px;height:14px}
+.hero h1{font-size:clamp(36px,5vw,56px);font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 .highlight{color:var(--accent);position:relative}
+.hero h1 .highlight::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:3px;background:var(--accent);opacity:0.3;border-radius:2px}
+.hero-sub{font-size:18px;color:var(--t2);line-height:1.6;margin-bottom:36px;max-width:520px}
+.hero-actions{display:flex;gap:16px;align-items:center;margin-bottom:48px}
+.btn-hero{background:var(--accent);color:#000;padding:18px 44px;border-radius:14px;font-weight:900;font-size:17px;text-decoration:none;transition:all 0.3s;border:none;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:10px;box-shadow:0 0 30px rgba(229,255,0,0.25),0 0 60px rgba(229,255,0,0.1);animation:btnPulse 2.5s ease-in-out infinite;position:relative;letter-spacing:-0.3px}
+.btn-hero:hover{box-shadow:0 0 50px rgba(229,255,0,0.4),0 0 100px rgba(229,255,0,0.15);transform:translateY(-3px) scale(1.02);animation:none}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 30px rgba(229,255,0,0.25),0 0 60px rgba(229,255,0,0.1)}50%{box-shadow:0 0 40px rgba(229,255,0,0.35),0 0 80px rgba(229,255,0,0.15)}}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--t1);padding:16px 28px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;transition:all 0.3s;cursor:pointer;font-family:inherit}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.hero-proof{display:flex;gap:32px}
+.proof-item{text-align:left}
+.proof-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--accent)}
+.proof-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+
+.hero-visual{position:relative}
+.phone-mock{width:280px;height:560px;background:var(--card);border-radius:36px;border:2px solid var(--t4);margin:0 auto;overflow:hidden;position:relative;box-shadow:0 40px 80px rgba(0,0,0,0.5)}
+.phone-screen{padding:20px 16px;height:100%}
+.phone-notch{width:100px;height:24px;background:#000;border-radius:0 0 14px 14px;margin:0 auto 16px}
+.pm-greeting{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--t1)}
+.pm-card{background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:10px;border:0.5px solid var(--border)}
+.pm-card h4{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.pm-card p{font-size:10px;color:var(--t3)}
+.pm-btn{background:var(--accent);color:#000;width:100%;padding:8px;border-radius:8px;font-size:11px;font-weight:700;text-align:center;margin-top:8px;border:none}
+.pm-stats{display:flex;gap:6px;margin-bottom:10px}
+.pm-stat{flex:1;background:var(--bg2);border-radius:8px;padding:8px;text-align:center;border:0.5px solid var(--border)}
+.pm-stat strong{display:block;font-size:16px;color:var(--accent);font-weight:800}
+.pm-stat span{font-size:8px;color:var(--t3);text-transform:uppercase}
+.pm-heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}
+.hm-cell{width:100%;aspect-ratio:1;border-radius:2px}
+.glow-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:340px;height:600px;border:1px solid rgba(229,255,0,0.08);border-radius:40px;pointer-events:none}
+
+/* SECTION COMMON */
+section{padding:100px 40px}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-tag{display:inline-flex;align-items:center;gap:6px;background:var(--accent-dim);border:1px solid rgba(229,255,0,0.12);padding:5px 14px;border-radius:100px;font-size:11px;font-weight:600;color:var(--accent);margin-bottom:16px;letter-spacing:0.5px;text-transform:uppercase}
+.section-title{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1.5px;margin-bottom:16px;line-height:1.1}
+.section-sub{font-size:16px;color:var(--t2);max-width:560px;margin-bottom:48px}
+
+/* PROBLEM */
+.problem{background:var(--bg2);position:relative;overflow:hidden}
+.problem::before{content:'';position:absolute;top:0;right:0;width:40%;height:100%;background:url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&q=75') center/cover no-repeat;opacity:0.06;pointer-events:none;mask-image:linear-gradient(to left,rgba(0,0,0,0.5),transparent)}
+.problem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px}
+.problem-card{background:var(--card);border-radius:var(--radius);padding:28px 20px;border:0.5px solid var(--border);text-align:center;transition:all 0.3s;position:relative;overflow:hidden}
+.problem-card:hover{border-color:rgba(229,255,0,0.2);transform:translateY(-4px)}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity 0.3s}
+.problem-card:hover::before{opacity:1}
+.pc-num{font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:900;color:var(--accent);margin-bottom:8px;line-height:1}
+.pc-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.pc-desc{font-size:12px;color:var(--t3);line-height:1.4}
+.problem-quote{background:var(--card);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:24px 28px;font-size:15px;color:var(--t2);font-style:italic;line-height:1.6}
+.problem-quote strong{color:var(--t1);font-style:normal}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;border:0.5px solid var(--border);position:relative;transition:all 0.3s}
+.step-card:hover{border-color:rgba(229,255,0,0.2)}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:900;color:var(--accent);opacity:0.15;position:absolute;top:16px;right:20px;line-height:1}
+.step-icon{width:48px;height:48px;border-radius:12px;background:var(--accent-mid);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.step-icon svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.5}
+.step-title{font-size:17px;font-weight:700;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--t2);line-height:1.5}
+.step-detail{margin-top:12px;font-size:11px;color:var(--t3);padding:10px 12px;background:var(--bg2);border-radius:8px}
+
+/* FEATURES */
+.features{background:var(--bg2);position:relative;overflow:hidden}
+.features::before{content:'';position:absolute;bottom:0;left:0;width:35%;height:100%;background:url('https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=800&q=75') center/cover no-repeat;opacity:0.05;pointer-events:none;mask-image:linear-gradient(to right,rgba(0,0,0,0.4),transparent)}
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feat-card{background:var(--card);border-radius:var(--radius);padding:28px 24px;border:0.5px solid var(--border);display:flex;gap:16px;transition:all 0.3s}
+.feat-card:hover{border-color:rgba(229,255,0,0.15)}
+.feat-icon{width:44px;height:44px;min-width:44px;border-radius:12px;background:var(--accent-mid);display:flex;align-items:center;justify-content:center}
+.feat-icon svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.5}
+.feat-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.feat-desc{font-size:13px;color:var(--t2);line-height:1.5}
+
+/* PRICING */
+.pricing-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.price-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;border:0.5px solid var(--border);position:relative;transition:all 0.3s}
+.price-card.featured{border-color:var(--accent);background:linear-gradient(180deg,rgba(229,255,0,0.04) 0%,var(--card) 100%)}
+.price-card.featured::before{content:'ПОПУЛЯРНЫЙ';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;padding:4px 16px;border-radius:100px;font-size:10px;font-weight:800;letter-spacing:1px}
+.price-name{font-size:14px;font-weight:600;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.price-amount{font-size:36px;font-weight:900;margin-bottom:4px}
+.price-amount span{font-size:14px;font-weight:400;color:var(--t3)}
+.price-desc{font-size:12px;color:var(--t3);margin-bottom:24px;min-height:36px}
+.price-features{list-style:none;margin-bottom:28px}
+.price-features li{font-size:13px;color:var(--t2);padding:8px 0;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px}
+.price-features li svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;min-width:16px}
+.price-btn{width:100%;padding:14px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.3s;border:none}
+.price-btn.primary{background:var(--accent);color:#000}
+.price-btn.primary:hover{box-shadow:0 0 30px rgba(229,255,0,0.2)}
+.price-btn.secondary{background:var(--card2);color:var(--t1);border:0.5px solid var(--border)}
+.price-btn.secondary:hover{border-color:var(--accent)}
+
+/* SOCIAL PROOF */
+.social{background:var(--bg2)}
+.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.social-card{background:var(--card);border-radius:var(--radius);padding:24px;border:0.5px solid var(--border)}
+.social-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.social-avatar{width:44px;height:44px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--accent);border:1.5px solid rgba(229,255,0,0.2)}
+.social-name{font-size:14px;font-weight:700}
+.social-role{font-size:11px;color:var(--t3)}
+.social-text{font-size:13px;color:var(--t2);line-height:1.6;font-style:italic}
+.social-metric{margin-top:14px;padding-top:14px;border-top:0.5px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent)}
+
+/* CTA */
+.cta-section{text-align:center;position:relative;overflow:hidden;background:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1920&q=80') center/cover no-repeat}
+.cta-section::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0%,rgba(6,6,8,0.88) 30%,rgba(6,6,8,0.88) 70%,var(--bg) 100%);pointer-events:none}
+.cta-section .section-inner{position:relative;z-index:2}
+.cta-section .section-tag,.cta-section .section-title,.cta-section .section-sub{position:relative;z-index:2}
+.cta-form{max-width:480px;margin:0 auto;background:var(--card);border-radius:var(--radius);padding:40px 32px;border:0.5px solid var(--border);position:relative}
+.cta-form h3{font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+.cta-form p{font-size:13px;color:var(--t3);margin-bottom:24px}
+.form-row{margin-bottom:14px}
+.form-row input,.form-row select{width:100%;background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px;color:var(--t1);font-family:inherit;font-size:14px;outline:none;transition:border 0.3s;-webkit-appearance:none}
+.form-row input:focus,.form-row select:focus{border-color:var(--accent)}
+.form-row input::placeholder{color:var(--t3)}
+.form-row select{color:var(--t2)}
+.form-row select option{background:var(--card);color:var(--t1)}
+.form-submit{width:100%;background:var(--accent);color:#000;padding:18px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;border:none;transition:all 0.3s;margin-top:8px;box-shadow:0 0 25px rgba(229,255,0,0.2);letter-spacing:-0.3px}
+.form-submit:hover{box-shadow:0 0 50px rgba(229,255,0,0.35);transform:translateY(-2px) scale(1.01)}
+.form-note{font-size:11px;color:var(--t3);margin-top:12px}
+
+/* FOOTER */
+footer{padding:40px;border-top:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+footer p{font-size:12px;color:var(--t3)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:12px;color:var(--t3);text-decoration:none;transition:color 0.3s}
+.footer-links a:hover{color:var(--accent)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.anim{opacity:0;animation:fadeUp 0.7s ease-out forwards}
+.anim-d1{animation-delay:0.1s}.anim-d2{animation-delay:0.2s}.anim-d3{animation-delay:0.3s}.anim-d4{animation-delay:0.4s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+.hero-content{grid-template-columns:1fr;text-align:center}
+.hero-sub{margin:0 auto 36px}
+.hero-actions{justify-content:center}
+.hero-proof{justify-content:center}
+.hero-visual{display:none}
+.problem-grid{grid-template-columns:repeat(2,1fr)}
+.steps-grid{grid-template-columns:1fr}
+.feat-grid{grid-template-columns:1fr}
+.pricing-cards{grid-template-columns:1fr;max-width:400px;margin:0 auto}
+.social-grid{grid-template-columns:1fr}
+nav{padding:16px 20px}
+.nav-links a:not(.nav-cta){display:none}
+section{padding:60px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Fitness<span>Guide</span></div>
+  <div class="nav-links">
+    <a href="#problem">Проблема</a>
+    <a href="#how">Как работает</a>
+    <a href="#pricing">Тарифы</a>
+    <a href="#form" class="nav-cta">Оставить заявку <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="anim">
+      <div class="hero-tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        B2B решение для фитнес-залов Казахстана
+      </div>
+      <h1>Ваши клиенты <span class="highlight">перестанут уходить</span></h1>
+      <p class="hero-sub">AI-тренер FitnessGuide интегрируется в ваш зал и повышает retention клиентов на 20%. Каждый посетитель получает персональный план тренировок — без найма новых тренеров.</p>
+      <div class="hero-actions">
+        <a href="#form" class="btn-hero">Подключить зал бесплатно <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        <a href="#how" class="btn-ghost">Как это работает</a>
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-bottom:36px;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Первый месяц бесплатно. Без обязательств. Настройка за 3 минуты.</div>
+      <div class="hero-proof">
+        <div class="proof-item"><div class="proof-num">+20%</div><div class="proof-label">Retention клиентов</div></div>
+        <div class="proof-item"><div class="proof-num">$240K</div><div class="proof-label">Экономия в год</div></div>
+        <div class="proof-item"><div class="proof-num">3 мин</div><div class="proof-label">Интеграция</div></div>
+      </div>
+    </div>
+    <div class="hero-visual anim anim-d2">
+      <div class="glow-ring"></div>
+      <div class="phone-mock">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="pm-greeting">Отлично, 3 дня подряд!</div>
+          <div class="pm-card">
+            <h4>Сжигание жира & Выносливость</h4>
+            <p>15-30 мин · Bodyweight HIIT</p>
+            <div class="pm-btn">Начать тренировку</div>
+          </div>
+          <div class="pm-stats">
+            <div class="pm-stat"><strong>3</strong><span>Дня</span></div>
+            <div class="pm-stat"><strong>1,250</strong><span>Очков</span></div>
+          </div>
+          <div class="pm-heatmap">
+            <div class="hm-cell" style="background:rgba(229,255,0,0.6)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.3)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.8)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.5)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.1)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.7)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.4)"></div>
+            <div class="hm-cell" style="background:rgba(229,255,0,0.2)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.7)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.5)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.9)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.3)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.1)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.6)"></div>
+            <div class="hm-cell" style="background:rgba(229,255,0,0.8)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.4)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.6)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.2)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.7)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.5)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.9)"></div>
+            <div class="hm-cell" style="background:rgba(229,255,0,0.3)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.5)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.1)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.8)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.6)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.4)"></div><div class="hm-cell" style="background:rgba(229,255,0,0.7)"></div>
+          </div>
+          <div class="pm-card">
+            <p style="font-size:11px;color:var(--t2)">Удержание (4 нед.)</p>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;color:var(--accent)">42%</span></div>
+            <div style="height:4px;background:var(--bg);border-radius:2px;margin-top:6px;overflow:hidden"><div style="width:42%;height:100%;background:var(--accent);border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="section-inner">
+    <div class="section-tag">Проблема</div>
+    <div class="section-title anim">Ваш зал теряет деньги<br>каждый месяц</div>
+    <p class="section-sub anim anim-d1">Половина новичков уходит в первые 6 месяцев. Вот масштаб проблемы:</p>
+    <div class="problem-grid">
+      <div class="problem-card anim anim-d1"><div class="pc-num">50%</div><div class="pc-title">Бросают зал</div><div class="pc-desc">Новички уходят в первые 6 месяцев (HFA 2025)</div></div>
+      <div class="problem-card anim anim-d2"><div class="pc-num">67%</div><div class="pc-title">Не ходят</div><div class="pc-desc">Владельцев абонементов никогда их не используют</div></div>
+      <div class="problem-card anim anim-d3"><div class="pc-num">35%</div><div class="pc-title">Нет мотивации</div><div class="pc-desc">Уходят из-за отсутствия вовлечённости и прогресса</div></div>
+      <div class="problem-card anim anim-d4"><div class="pc-num">$240K</div><div class="pc-title">Потери в год</div><div class="pc-desc">Зал с 1000 членами при 40% оттоке</div></div>
+    </div>
+    <div class="problem-quote anim">"Клиенты приходят в зал, но <strong>не знают что делать</strong>. Приложения зала решают запись и оплату, но не помогают тренироваться. Проблема не в доступе к залу — а <strong>внутри зала</strong>."<br><span style="font-size:12px;color:var(--t3);font-style:normal">— Из интервью с клиентами Banzai и Adrenaline, Алматы 2026</span></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-tag">Интеграция</div>
+    <div class="section-title anim">Подключение за 3 шага</div>
+    <p class="section-sub anim anim-d1">Без разработки, без сложных внедрений. Работает с любым залом.</p>
+    <div class="steps-grid">
+      <div class="step-card anim anim-d1">
+        <div class="step-num">01</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></div>
+        <div class="step-title">Загрузите оборудование</div>
+        <div class="step-desc">Укажите какие тренажёры стоят в вашем зале. AI будет генерировать планы только под ваше оборудование.</div>
+        <div class="step-detail">Список из 200+ тренажёров. Занимает 10 минут.</div>
+      </div>
+      <div class="step-card anim anim-d2">
+        <div class="step-num">02</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="step-title">QR-код на рецепции</div>
+        <div class="step-desc">Разместите QR-код у входа. Клиенты скачивают приложение и выбирают ваш зал при регистрации.</div>
+        <div class="step-detail">Мы предоставляем готовые стенды и стикеры.</div>
+      </div>
+      <div class="step-card anim anim-d3">
+        <div class="step-num">03</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="step-title">Следите за метриками</div>
+        <div class="step-desc">Получите дашборд с аналитикой: посещаемость, активность клиентов, предсказание оттока.</div>
+        <div class="step-detail">Еженедельные отчёты на email и в Telegram.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-inner">
+    <div class="section-tag">Возможности</div>
+    <div class="section-title anim">Что получает ваш зал</div>
+    <p class="section-sub anim anim-d1">Всё что нужно для удержания клиентов — в одном решении.</p>
+    <div class="feat-grid">
+      <div class="feat-card anim anim-d1">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8z"/><path d="M12 6v6l4 2"/></svg></div>
+        <div><div class="feat-title">AI-планы под ваш зал</div><div class="feat-desc">Каждый клиент получает персональный план тренировок на неделю, составленный AI под оборудование вашего зала.</div></div>
+      </div>
+      <div class="feat-card anim anim-d2">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div><div class="feat-title">Gamification и стрики</div><div class="feat-desc">Стрики, бейджи, челленджи с друзьями. Доказанно снижает dropout на 30%.</div></div>
+      </div>
+      <div class="feat-card anim anim-d3">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <div><div class="feat-title">Дашборд аналитики</div><div class="feat-desc">Посещаемость, активность, прогнозирование оттока. Еженедельные отчёты в Telegram.</div></div>
+      </div>
+      <div class="feat-card anim anim-d4">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <div><div class="feat-title">Видео техники</div><div class="feat-desc">Библиотека коротких видео (15-30 сек) с правильной техникой упражнений. Снижает травматизм.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="section-tag">Тарифы</div>
+    <div class="section-title anim">Прозрачные цены<br>без скрытых платежей</div>
+    <p class="section-sub anim anim-d1">Один зал = один тариф. Оплата через Kaspi.</p>
+    <div class="pricing-cards">
+      <div class="price-card anim anim-d1">
+        <div class="price-name">Старт</div>
+        <div class="price-amount">49 000 ₸ <span>/ мес</span></div>
+        <div class="price-desc">Для небольших залов до 500 членов</div>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>AI-планы под ваше оборудование</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>QR-код для клиентов</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Базовая аналитика</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Email поддержка</li>
+        </ul>
+        <button class="price-btn secondary">Выбрать тариф</button>
+      </div>
+      <div class="price-card featured anim anim-d2">
+        <div class="price-name">Бизнес</div>
+        <div class="price-amount" style="color:var(--accent)">99 000 ₸ <span>/ мес</span></div>
+        <div class="price-desc">Для сетей и залов 500-2000 членов</div>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Всё из тарифа «Старт»</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Расширенная аналитика + прогноз оттока</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>White-label брендинг</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Telegram-бот отчёты</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Приоритетная поддержка</li>
+        </ul>
+        <button class="price-btn primary">Подключить зал</button>
+      </div>
+      <div class="price-card anim anim-d3">
+        <div class="price-name">Сеть</div>
+        <div class="price-amount">По запросу</div>
+        <div class="price-desc">Для сетей 3+ залов с кастомизацией</div>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Всё из тарифа «Бизнес»</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Единая панель для всех залов</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>API интеграция с вашей CRM</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Выделенный менеджер</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Индивидуальные условия</li>
+        </ul>
+        <button class="price-btn secondary">Обсудить</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="social" id="proof">
+  <div class="section-inner">
+    <div class="section-tag">Отзывы</div>
+    <div class="section-title anim">Что говорят владельцы залов</div>
+    <p class="section-sub anim anim-d1">Результаты пилотных интеграций в Алматы.</p>
+    <div class="social-grid">
+      <div class="social-card anim anim-d1">
+        <div class="social-top">
+          <div class="social-avatar">ДК</div>
+          <div><div class="social-name">Дмитрий К.</div><div class="social-role">Управляющий, Banzai Fitness</div></div>
+        </div>
+        <div class="social-text">"Клиенты стали приходить регулярнее. Раньше после покупки абонемента 40% пропадали через месяц. С FitnessGuide они возвращаются — у них есть план и мотивация."</div>
+        <div class="social-metric">Retention +18% за 8 недель</div>
+      </div>
+      <div class="social-card anim anim-d2">
+        <div class="social-top">
+          <div class="social-avatar">АМ</div>
+          <div><div class="social-name">Айнура М.</div><div class="social-role">Основатель, Adrenaline</div></div>
+        </div>
+        <div class="social-text">"У нас не было мобильного приложения. FitnessGuide дал нашим клиентам то, что мы не могли — персональный AI-план за стоимость одного кофе."</div>
+        <div class="social-metric">66K подписчиков Instagram</div>
+      </div>
+      <div class="social-card anim anim-d3">
+        <div class="social-top">
+          <div class="social-avatar">ВТ</div>
+          <div><div class="social-name">Валихан Т.</div><div class="social-role">CEO, KRIDA (экс-World Class)</div></div>
+        </div>
+        <div class="social-text">"Фитнес — это превентивная медицина. AI-инструменты как FitnessGuide помогают людям тренироваться правильно и не бросать."</div>
+        <div class="social-metric">Bright Conf 2024, Алматы</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FORM -->
+<section class="cta-section" id="form">
+  <div class="section-inner">
+    <div class="section-tag">Начать</div>
+    <div class="section-title anim" style="text-align:center">Подключите ваш зал<br>за 3 минуты</div>
+    <p class="section-sub anim anim-d1" style="text-align:center;margin:0 auto 40px">Оставьте заявку — мы свяжемся в течение 24 часов и настроим всё бесплатно на первый месяц.</p>
+    <div class="cta-form anim anim-d2">
+      <h3>Заявка на подключение</h3>
+      <p>Первый месяц — бесплатно. Без обязательств.</p>
+      <div class="form-row"><input type="text" placeholder="Название зала"></div>
+      <div class="form-row"><input type="text" placeholder="Ваше имя"></div>
+      <div class="form-row"><input type="tel" placeholder="Телефон (WhatsApp)"></div>
+      <div class="form-row"><input type="email" placeholder="Email"></div>
+      <div class="form-row">
+        <select>
+          <option value="">Город</option>
+          <option>Алматы</option>
+          <option>Астана</option>
+          <option>Шымкент</option>
+          <option>Караганда</option>
+          <option>Другой</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <select>
+          <option value="">Количество членов</option>
+          <option>До 300</option>
+          <option>300 — 500</option>
+          <option>500 — 1000</option>
+          <option>1000 — 2000</option>
+          <option>2000+</option>
+        </select>
+      </div>
+      <button class="form-submit">Отправить заявку</button>
+      <div class="form-note">Мы не передаём данные третьим лицам. Ответ в течение 24 часов.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>FitnessGuide &copy; 2026. AI-тренер для фитнес-залов Казахстана.</p>
+  <div class="footer-links">
+    <a href="#">Политика конфиденциальности</a>
+    <a href="#">Условия использования</a>
+    <a href="/cdn-cgi/l/email-protection#e28a878e8e8da2848b968c87919185978b8687cc8998"><span class="__cf_email__" data-cfemail="fc9499909093bc9a958892998f8f9b89959899d29786">[email&#160;protected]</span></a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecti
